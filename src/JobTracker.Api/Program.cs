@@ -5,8 +5,10 @@ using JobTracker.Api.Exceptions;
 using JobTracker.Application.Repositories;
 using JobTracker.Application.Services;
 using JobTracker.Application.Validators;
+using JobTracker.Infrastructure.AI;
 using JobTracker.Infrastructure.Data;
 using JobTracker.Infrastructure.Repositories;
+using JobTracker.Infrastructure.Scraping;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -90,6 +92,11 @@ builder.Services.AddScoped<IRecruiterRepository, RecruiterRepository>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<IQuestionService, QuestionService>();
 builder.Services.AddScoped<IRecruiterService, RecruiterService>();
+builder.Services.AddScoped<IInterviewGenerationService, InterviewGenerationService>();
+
+// AI / Scraping
+builder.Services.AddHttpClient<IAIService, ClaudeAIService>();
+builder.Services.AddHttpClient<IJobDescriptionExtractor, HttpJobDescriptionExtractor>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

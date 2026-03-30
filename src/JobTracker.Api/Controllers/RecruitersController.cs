@@ -17,6 +17,7 @@ public class RecruitersController : ControllerBase
         _recruiterService = recruiterService;
     }
 
+    /// <summary>Returns all recruiters.</summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RecruiterDto>>> GetAll()
     {
@@ -24,6 +25,7 @@ public class RecruitersController : ControllerBase
         return Ok(recruiters);
     }
 
+    /// <summary>Returns a single recruiter by ID.</summary>
     [HttpGet("{id}")]
     public async Task<ActionResult<RecruiterDto>> GetById(int id)
     {
@@ -34,6 +36,7 @@ public class RecruitersController : ControllerBase
         return Ok(recruiter);
     }
 
+    /// <summary>Returns all recruiters associated with the specified company name.</summary>
     [HttpGet("by-company/{company}")]
     public async Task<ActionResult<IEnumerable<RecruiterDto>>> GetByCompany(string company)
     {
@@ -41,6 +44,7 @@ public class RecruitersController : ControllerBase
         return Ok(recruiters);
     }
 
+    /// <summary>Creates a new recruiter contact.</summary>
     [HttpPost]
     public async Task<ActionResult<RecruiterDto>> Create(CreateRecruiterDto createDto)
     {
@@ -48,6 +52,7 @@ public class RecruitersController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = recruiter.RecruiterId }, recruiter);
     }
 
+    /// <summary>Updates an existing recruiter contact.</summary>
     [HttpPut("{id}")]
     public async Task<ActionResult<RecruiterDto>> Update(int id, UpdateRecruiterDto updateDto)
     {
@@ -58,6 +63,7 @@ public class RecruitersController : ControllerBase
         return Ok(recruiter);
     }
 
+    /// <summary>Deletes a recruiter contact by ID.</summary>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

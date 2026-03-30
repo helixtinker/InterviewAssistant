@@ -19,6 +19,7 @@ public class ApplicationsController : ControllerBase
         _questionService = questionService;
     }
 
+    /// <summary>Returns all job applications.</summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<JobApplicationDto>>> GetAll()
     {
@@ -26,6 +27,7 @@ public class ApplicationsController : ControllerBase
         return Ok(applications);
     }
 
+    /// <summary>Returns a single job application by ID.</summary>
     [HttpGet("{id}")]
     public async Task<ActionResult<JobApplicationDto>> GetById(int id)
     {
@@ -36,6 +38,7 @@ public class ApplicationsController : ControllerBase
         return Ok(application);
     }
 
+    /// <summary>Returns all applications with the given status ID.</summary>
     [HttpGet("by-StatusId/{statusId}")]
     public async Task<ActionResult<IEnumerable<JobApplicationDto>>> GetByStatusId(int statusId)
     {
@@ -43,6 +46,10 @@ public class ApplicationsController : ControllerBase
         return Ok(applications);
     }
 
+    /// <summary>
+    /// Searches applications by one or more optional criteria.
+    /// At least one parameter must be provided.
+    /// </summary>
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<JobApplicationDto>>> Search(
         [FromQuery] string? companyName = null,
@@ -64,6 +71,7 @@ public class ApplicationsController : ControllerBase
         return Ok(applications);
     }
 
+    /// <summary>Creates a new job application.</summary>
     [HttpPost]
     public async Task<ActionResult<JobApplicationDto>> Create(CreateJobApplicationDto createDto)
     {
@@ -71,6 +79,7 @@ public class ApplicationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = application.ApplicationId }, application);
     }
 
+    /// <summary>Updates an existing job application.</summary>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateJobApplicationDto updateDto)
     {
@@ -81,6 +90,9 @@ public class ApplicationsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Returns interview questions whose tech tags match the TechFocus of the specified application.
+    /// </summary>
     [HttpGet("{id}/questions")]
     public async Task<ActionResult<IEnumerable<QuestionDto>>> GetQuestions(int id)
     {
@@ -91,6 +103,7 @@ public class ApplicationsController : ControllerBase
         return Ok(questions);
     }
 
+    /// <summary>Deletes a job application by ID.</summary>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

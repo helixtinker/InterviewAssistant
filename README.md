@@ -1,10 +1,10 @@
-# JobTracker API
+# JobTracker API with Interview Assistant
 
-A .NET 9 Web API for tracking job applications, interview questions, and recruiter contacts. Built with Clean Architecture to demonstrate layered separation of concerns, the repository pattern, dependency inversion, and JWT authentication. Includes interview prep question retrieval matched to the technologies listed on a job application.
+This is a copy of the JobTracker API project with an added AI integration to generate likely interview questions based on job descriptions. It is a .NET 9 Web API for tracking job applications, interview questions, and recruiter contacts. Built with Clean Architecture to demonstrate layered separation of concerns, the repository pattern, dependency inversion, and JWT authentication. Includes interview prep question retrieval matched to the technologies listed on a job application and AI generation of potential interview questions.
 
 ## A Note on AI-Assisted Development
 
-This project was built with the assistance of AI coding agents, starting with Github CoPilot and then Claude Code. I directed the architecture and feature roadmap, made design decisions, reviewed generated code for correctness and fit, and used the process to deepen my understanding of architecture and coding patterns. I believe knowing how to effectively collaborate with AI tools is an increasingly relevant professional skill in modern software development.
+This project was built with the assistance of AI coding agent Claude Code. I directed the architecture and feature roadmap, made design decisions, reviewed generated code for correctness and fit, and used the process to deepen my understanding of architecture and coding patterns. I believe knowing how to effectively collaborate with AI tools is an increasingly relevant professional skill in modern software development.
 
 ## Architecture
 
@@ -35,17 +35,21 @@ Api  →  Application  ←  Infrastructure
 src/
 ├── JobTracker.Api/
 │   ├── Controllers/          ApplicationsController, QuestionsController,
-│   │                         RecruitersController, AuthController
+│   │                         RecruitersController, AuthController,
+│   │                         InterviewController
 │   └── Program.cs            DI registration, middleware pipeline
 │
 ├── JobTracker.Application/
-│   ├── Dtos/                 JobApplicationDto, QuestionDto, RecruiterDto
+│   ├── Dtos/                 JobApplicationDto, QuestionDto, RecruiterDto,
+│   │                         InterviewGenerationDto
 │   │                         (+ Create and Update variants for each)
 │   ├── Repositories/         IApplicationRepository, IQuestionRepository,
 │   │                         IRecruiterRepository
 │   ├── Services/             IApplicationService / ApplicationService
 │   │                         IQuestionService / QuestionService
 │   │                         IRecruiterService / RecruiterService
+│   │                         IInterviewGenerationService / InterviewGenerationService
+│   │                         IAIService, IJobDescriptionExtractor
 │   └── Validators/           FluentValidation validators for all Create/Update DTOs
 │
 ├── JobTracker.Domain/
@@ -59,14 +63,17 @@ src/
 │   └── RecruiterStatusCode.cs  Enum (Active, Inactive, DoNotContact)
 │
 └── JobTracker.Infrastructure/
+    ├── AI/                   ClaudeAIService (Anthropic Claude API integration)
     ├── Data/                 JobTrackerDbContext (EF Core + Fluent API config)
-    └── Repositories/         ApplicationRepository, QuestionRepository,
-                              RecruiterRepository
+    ├── Repositories/         ApplicationRepository, QuestionRepository,
+    │                         RecruiterRepository
+    └── Scraping/             HttpJobDescriptionExtractor (HtmlAgilityPack)
 
 tests/
 └── JobTracker.Tests/
     └── Services/             Unit tests for ApplicationService, QuestionService,
-                              RecruiterService (xUnit + Moq + FluentAssertions)
+                              RecruiterService, InterviewGenerationService
+                              (xUnit + Moq + FluentAssertions)
 ```
 
 ## Setup
@@ -126,6 +133,21 @@ Add both to your config:
 ```
 
 > These values contain secrets — keep them out of source control. Use `appsettings.Development.json` (already in `.gitignore`) or [.NET User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets) for local development.
+
+### AI Configuration
+
+Interview question generation uses the Anthropic Claude API. Add the following to `appsettings.Development.json`:
+
+```json
+{
+  "AI": {
+    "ApiKey": "<your Anthropic API key>",
+    "Model": "claude-haiku-4-5-20251001"
+  }
+}
+```
+
+Get an API key at [console.anthropic.com](https://console.anthropic.com). Keep this value out of source control — it belongs in `appsettings.Development.json` (already in `.gitignore`) or [.NET User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets).
 
 ### Optional: Sample Data
 Sample data files are available in the `scripts/` folder but are not included in the repository:
@@ -225,6 +247,33 @@ All endpoints require a valid JWT token except `POST /api/auth/login`.
 - `PUT /api/recruiters/{id}` — Update recruiter
 - `DELETE /api/recruiters/{id}` — Delete recruiter
 
+### Interview Generation (AI)
+- `POST /api/applications/{id}/generate-questions` — Generate technical interview questions using the job post URL stored on an application
+- `POST /api/interview/generate-questions` — Generate questions from a URL or pasted job description text
+
+The free-form endpoint accepts `multipart/form-data` with either a `url` or `text` field:
+
+```
+POST /api/interview/generate-questions
+Content-Type: multipart/form-data
+
+url=https://example.com/job-posting
+# or
+text=We are looking for a senior .NET developer...
+```
+
+Response:
+```json
+[
+  {
+    "questionText": "How does the .NET garbage collector manage memory?",
+    "answerText": "The .NET GC uses a generational model with three generations...",
+    "suggestedType": "Technical",
+    "suggestedTechTags": [".NET", "C#"]
+  }
+]
+```
+
 ## Implementation Status
 
 | Feature | Status |
@@ -240,10 +289,13 @@ All endpoints require a valid JWT token except `POST /api/auth/login`.
 | Search endpoint (applications) | ✅ |
 | Input validation (FluentValidation) | ✅ |
 | Global error handling (ProblemDetails) | ✅ |
-| Unit and integration tests | ✅ |
+| Unit tests | ✅ |
 | Tech tag filtering for interview questions | ✅ |
 | Interview prep questions by application | ✅ |
-| Pagination | 🔲 |
+| AI-powered interview question generation (Claude) | ✅ |
 | EF Core migrations | ✅ |
-| Structured logging (Serilog) | 🔲 |
 | GitHub Actions CI/CD | ✅ |
+| Pagination | 🔲 |
+| BCrypt password hashing (replacing SHA-256) | 🔲 |
+| Integration tests | 🔲 |
+| Structured logging (Serilog) | 🔲 |
